@@ -26,6 +26,7 @@ describe("Sqids Obfuscator Utility", () => {
     expect(() => obfuscateId(-1)).toThrow();
     expect(() => obfuscateId(3.14)).toThrow();
     expect(() => obfuscateId([])).toThrow();
+    expect(() => obfuscateId(Number.MAX_SAFE_INTEGER + 1000)).toThrow();
   });
 
   it("should return null or empty array for invalid hashes", () => {

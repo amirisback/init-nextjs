@@ -38,7 +38,7 @@ export function proxy(request: NextRequest): NextResponse {
   // 3. Rate Limiting Check
   const ip = getClientIp(request.headers);
   const tier = getRouteTier(pathname);
-  const rateLimitIdentifier = `${ip}:${pathname.startsWith("/api") ? "api" : "web"}`;
+  const rateLimitIdentifier = `${ip}:${tier.name}`;
   const rateLimitResult = checkRateLimit(
     rateLimitIdentifier,
     tier.limit,

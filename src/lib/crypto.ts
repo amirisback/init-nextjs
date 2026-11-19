@@ -7,9 +7,19 @@ const TAG_LENGTH = 16; // Standard tag length for GCM (128 bits)
 
 // Get the encryption key from env. Must be exactly 32 bytes (256 bits) for aes-256
 const rawKey = process.env.ENCRYPTION_KEY || "";
+const DEFAULT_PLACEHOLDER_KEY = "12345678901234567890123456789012";
+const MAX_ENCRYPT_INPUT_LENGTH = 100_000; // 100KB safeguard against DoS memory exhaustion
 
 let key: Buffer;
 if (Buffer.byteLength(rawKey, "utf8") === 32) {
+  if (
+    process.env.NODE_ENV === "production" &&
+    rawKey === DEFAULT_PLACEHOLDER_KEY
+  ) {
+    console.warn(
+      "⚠️ [Security Warning]: ENCRYPTION_KEY is using the default placeholder in production! Generate and configure a unique 32-byte secret."
+    );
+  }
   key = Buffer.from(rawKey, "utf8");
 } else {
   if (process.env.NODE_ENV === "production") {
@@ -32,8 +42,11 @@ if (Buffer.byteLength(rawKey, "utf8") === 32) {
  * @returns A URL-safe Base64 encoded string containing the encrypted payload, IV, and Auth Tag.
  */
 export function encrypt(text: string): string {
-  if (!text) {
+  if (!text || typeof text !== "string") {
     throw new Error("Text to encrypt cannot be empty.");
+  }
+  if (text.length > MAX_ENCRYPT_INPUT_LENGTH) {
+    throw new Error("Input payload exceeds maximum allowed size.");
   }
 
   try {
@@ -70,7 +83,13 @@ export function encrypt(text: string): string {
  * @returns The original plain text string, or null if decryption/authentication fails
  */
 export function decrypt(encryptedText: string): string | null {
-  if (!encryptedText) return null;
+  if (
+    !encryptedText ||
+    typeof encryptedText !== "string" ||
+    encryptedText.length > MAX_ENCRYPT_INPUT_LENGTH * 2
+  ) {
+    return null;
+  }
 
   try {
     // Restore standard Base64 padding and characters

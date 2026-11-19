@@ -40,23 +40,33 @@ describe("Rate Limiter Utility", () => {
       const headers = new Headers();
       expect(getClientIp(headers)).toBe("127.0.0.1");
     });
+
+    it("should fallback to 127.0.0.1 if IP header contains invalid characters", () => {
+      const headers = new Headers({
+        "x-forwarded-for": "<script>alert(1)</script>, 10.0.0.1",
+      });
+      expect(getClientIp(headers)).toBe("127.0.0.1");
+    });
   });
 
   describe("getRouteTier", () => {
     it("should return strict tier for auth/sensitive endpoints", () => {
       const tier = getRouteTier("/auth/login");
+      expect(tier.name).toBe("strict");
       expect(tier.limit).toBe(10);
       expect(tier.windowMs).toBe(60000);
     });
 
     it("should return moderate tier for API endpoints", () => {
       const tier = getRouteTier("/api/users");
+      expect(tier.name).toBe("api");
       expect(tier.limit).toBe(30);
       expect(tier.windowMs).toBe(60000);
     });
 
     it("should return standard tier for general UI routes", () => {
       const tier = getRouteTier("/about");
+      expect(tier.name).toBe("standard");
       expect(tier.limit).toBe(120);
       expect(tier.windowMs).toBe(60000);
     });

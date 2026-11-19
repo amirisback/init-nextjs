@@ -43,13 +43,21 @@ export async function deobfuscateAction(hash: string): Promise<ActionResult<numb
   }
 }
 
+const MAX_ACTION_INPUT_LENGTH = 10_000;
+
 /**
  * Server Action to encrypt sensitive text using AES-256-GCM.
  */
 export async function encryptAction(text: string): Promise<ActionResult<string>> {
   try {
-    if (!text) {
+    if (!text || typeof text !== "string") {
       return { success: false, error: "Text to encrypt cannot be empty." };
+    }
+    if (text.length > MAX_ACTION_INPUT_LENGTH) {
+      return {
+        success: false,
+        error: `Input text exceeds the maximum allowed length of ${MAX_ACTION_INPUT_LENGTH} characters.`,
+      };
     }
     const encrypted = encrypt(text);
     return { success: true, result: encrypted };
@@ -63,8 +71,14 @@ export async function encryptAction(text: string): Promise<ActionResult<string>>
  */
 export async function decryptAction(encryptedText: string): Promise<ActionResult<string>> {
   try {
-    if (!encryptedText) {
+    if (!encryptedText || typeof encryptedText !== "string") {
       return { success: false, error: "Encrypted text cannot be empty." };
+    }
+    if (encryptedText.length > MAX_ACTION_INPUT_LENGTH * 2) {
+      return {
+        success: false,
+        error: "Encrypted payload exceeds the maximum allowed size.",
+      };
     }
     const decrypted = decrypt(encryptedText.trim());
     if (decrypted === null) {

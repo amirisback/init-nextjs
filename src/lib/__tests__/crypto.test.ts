@@ -44,4 +44,14 @@ describe("AES-256-GCM Crypto Utility", () => {
     expect(decrypt(cipher1)).toBe(text);
     expect(decrypt(cipher2)).toBe(text);
   });
+
+  it("should reject encrypting text that exceeds maximum allowed size", () => {
+    const huge = "A".repeat(100_001);
+    expect(() => encrypt(huge)).toThrow("Input payload exceeds maximum allowed size.");
+  });
+
+  it("should return null for decrypting payload that exceeds maximum allowed size", () => {
+    const hugePayload = "A".repeat(200_001);
+    expect(decrypt(hugePayload)).toBeNull();
+  });
 });

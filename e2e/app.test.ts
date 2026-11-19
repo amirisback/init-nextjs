@@ -88,6 +88,33 @@ describe("E2E Application Workflow Test Suite", () => {
       expect(lastRes?.status).toBe(429);
       expect(lastRes?.headers.get("Retry-After")).toBeDefined();
     });
+
+    it("should maintain independent rate limits for standard pages and strict auth routes", () => {
+      const ip = "192.168.1.104";
+      // Perform 10 requests on standard UI route
+      for (let i = 0; i < 10; i++) {
+        const req = new NextRequest("http://localhost:3000/", {
+          headers: {
+            "x-forwarded-for": ip,
+            "user-agent": "Mozilla/5.0",
+          },
+        });
+        const res = proxy(req);
+        expect(res.status).toBe(200);
+      }
+
+      // First request to auth route should succeed because buckets are isolated
+      const authReq = new NextRequest("http://localhost:3000/auth/login", {
+        headers: {
+          "x-forwarded-for": ip,
+          "user-agent": "Mozilla/5.0",
+        },
+      });
+      const authRes = proxy(authReq);
+      expect(authRes.status).toBe(200);
+      expect(authRes.headers.get("X-RateLimit-Limit")).toBe("10");
+      expect(authRes.headers.get("X-RateLimit-Remaining")).toBe("9");
+    });
   });
 
   describe("E2E Cryptographic Security & Server Actions", () => {
@@ -121,6 +148,13 @@ describe("E2E Application Workflow Test Suite", () => {
 
       const decRes = await decryptAction("");
       expect(decRes.success).toBe(false);
+    });
+
+    it("should reject inputs exceeding maximum allowed length in server actions", async () => {
+      const hugeInput = "X".repeat(10_001);
+      const encRes = await encryptAction(hugeInput);
+      expect(encRes.success).toBe(false);
+      expect(encRes.error).toContain("exceeds the maximum allowed length");
     });
   });
 

@@ -7,6 +7,7 @@ export interface RateLimitResult {
 }
 
 export interface RouteTierConfig {
+  name: "strict" | "api" | "standard";
   limit: number;
   windowMs: number;
 }
@@ -41,23 +42,37 @@ export function resetRateLimitStore(): void {
   requestLogs.clear();
 }
 
+const IPV4_REGEX =
+  /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+const IPV6_REGEX =
+  /^(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$|^::1$|^(?:[0-9a-fA-F]{1,4}:){1,7}:|^:(?::[0-9a-fA-F]{1,4}){1,7}$/;
+
+function isValidIp(ip: string): boolean {
+  return (
+    IPV4_REGEX.test(ip) ||
+    IPV6_REGEX.test(ip) ||
+    ip === "127.0.0.1" ||
+    ip === "::1"
+  );
+}
+
 /**
- * Extracts client IP from request headers.
+ * Extracts and sanitizes client IP from request headers.
  */
 export function getClientIp(headers: Headers): string {
   const cfConnectingIp = headers.get("cf-connecting-ip")?.trim();
-  if (cfConnectingIp) {
+  if (cfConnectingIp && isValidIp(cfConnectingIp)) {
     return cfConnectingIp;
   }
 
   const xForwardedFor = headers.get("x-forwarded-for");
   if (xForwardedFor) {
     const firstIp = xForwardedFor.split(",")[0]?.trim();
-    if (firstIp) return firstIp;
+    if (firstIp && isValidIp(firstIp)) return firstIp;
   }
 
   const xRealIp = headers.get("x-real-ip")?.trim();
-  if (xRealIp) {
+  if (xRealIp && isValidIp(xRealIp)) {
     return xRealIp;
   }
 
@@ -74,16 +89,16 @@ export function getRouteTier(pathname: string): RouteTierConfig {
     pathname.startsWith("/login") ||
     pathname.startsWith("/api/auth")
   ) {
-    return { limit: 10, windowMs: 60 * 1000 }; // 10 req / min
+    return { name: "strict", limit: 10, windowMs: 60 * 1000 }; // 10 req / min
   }
 
   // General API routes & server actions
   if (pathname.startsWith("/api")) {
-    return { limit: 30, windowMs: 60 * 1000 }; // 30 req / min
+    return { name: "api", limit: 30, windowMs: 60 * 1000 }; // 30 req / min
   }
 
   // Default web UI pages
-  return { limit: 120, windowMs: 60 * 1000 }; // 120 req / min
+  return { name: "standard", limit: 120, windowMs: 60 * 1000 }; // 120 req / min
 }
 
 /**

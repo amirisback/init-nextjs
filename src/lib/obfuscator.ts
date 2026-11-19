@@ -21,9 +21,9 @@ export function obfuscateId(id: number | number[]): string {
   try {
     const ids = Array.isArray(id) ? id : [id];
     
-    // Sqids only supports non-negative integers
-    if (ids.length === 0 || ids.some((val) => val < 0 || !Number.isInteger(val))) {
-      throw new Error("Sqids only supports non-negative integers.");
+    // Sqids only supports non-negative safe integers
+    if (ids.length === 0 || ids.some((val) => val < 0 || !Number.isSafeInteger(val))) {
+      throw new Error("Sqids only supports non-negative safe integers.");
     }
     
     return sqids.encode(ids);
