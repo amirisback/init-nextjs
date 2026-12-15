@@ -22,7 +22,9 @@ describe("SEO Helpers & Metadata Generators", () => {
     expect(alternatesSub.canonical).toBe(`${seoConfig.siteUrl}/about`);
 
     const alternatesNoLeadingSlash = generateAlternates("contact");
-    expect(alternatesNoLeadingSlash.canonical).toBe(`${seoConfig.siteUrl}/contact`);
+    expect(alternatesNoLeadingSlash.canonical).toBe(
+      `${seoConfig.siteUrl}/contact`
+    );
   });
 
   it("should generate Open Graph metadata accurately", () => {

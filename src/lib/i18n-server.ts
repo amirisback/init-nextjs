@@ -16,7 +16,10 @@ export async function getCurrentLocale(): Promise<Locale> {
   return i18n.defaultLocale;
 }
 
-export async function getCurrentDictionary(): Promise<{ locale: Locale; dict: Dictionary }> {
+export async function getCurrentDictionary(): Promise<{
+  locale: Locale;
+  dict: Dictionary;
+}> {
   const locale = await getCurrentLocale();
   const dict = await getDictionary(locale);
   return { locale, dict };

@@ -21,10 +21,7 @@ export default async function EncryptionDemoPage() {
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-black flex flex-col justify-center items-center py-8">
       {/* Switcher disiapkan tetapi default di-hide/gone sampai ada request show dari user */}
-      <DemoClient
-        dict={dict.demo}
-        common={dict.common}
-      />
+      <DemoClient dict={dict.demo} common={dict.common} />
     </div>
   );
 }

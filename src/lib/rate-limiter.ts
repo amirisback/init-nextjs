@@ -122,7 +122,10 @@ export function checkRateLimit(
 
   if (activeTimestamps.length >= limit) {
     const oldestInWindow = activeTimestamps[0] ?? now;
-    const retryAfterSec = Math.max(1, Math.ceil((oldestInWindow + windowMs - now) / 1000));
+    const retryAfterSec = Math.max(
+      1,
+      Math.ceil((oldestInWindow + windowMs - now) / 1000)
+    );
 
     requestLogs.set(identifier, activeTimestamps);
     return {

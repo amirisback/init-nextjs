@@ -22,6 +22,7 @@ bun run cli hello --name Amir
   - `-n, --name <string>` : Nama yang akan disapa (default: "World").
 
 Untuk melihat bantuan dan semua opsi:
+
 ```bash
 bun run cli --help
 ```
@@ -30,11 +31,11 @@ bun run cli --help
 
 1. Buat file baru di dalam folder `cli/commands/` (misal: `sync-db.ts`).
 2. Export fungsi command tersebut.
-3. Buat file test `sync-db.test.ts` (Wajib, sesuai *GUIDELINE.md*).
+3. Buat file test `sync-db.test.ts` (Wajib, sesuai _GUIDELINE.md_).
 4. Update file `cli/index.ts`:
    - Import fungsi command baru.
-   - Tambahkan *case* baru pada `switch (command)` statement.
-   - Tambahkan *help menu* di fungsi `showHelp()`.
+   - Tambahkan _case_ baru pada `switch (command)` statement.
+   - Tambahkan _help menu_ di fungsi `showHelp()`.
    - Daftarkan argumen (options) baru jika diperlukan pada object `options` di `parseArgs`.
 
-*Catatan: CLI ini dibuat native menggunakan `node:util` `parseArgs` yang ringan dan cepat, serta berjalan secara optimal di runtime Bun.*
+_Catatan: CLI ini dibuat native menggunakan `node:util` `parseArgs` yang ringan dan cepat, serta berjalan secara optimal di runtime Bun._

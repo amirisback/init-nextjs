@@ -12,6 +12,8 @@ import manifest from "@/app/manifest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { generateMetadata } from "@/app/layout";
+import { GET as getHealth } from "@/app/api/health/route";
+import NotFound from "@/app/not-found";
 
 describe("E2E Application Workflow Test Suite", () => {
   beforeEach(() => {
@@ -216,6 +218,23 @@ describe("E2E Application Workflow Test Suite", () => {
       expect(meta.description).toBeDefined();
       expect(meta.openGraph).toBeDefined();
       expect(meta.twitter).toBeDefined();
+    });
+
+    it("should return healthcheck payload with no-store cache control", async () => {
+      const res = await getHealth();
+      expect(res.status).toBe(200);
+      expect(res.headers.get("Cache-Control")).toContain("no-store");
+
+      const body = await res.json();
+      expect(["ok", "degraded"]).toContain(body.status);
+      expect(body.timestamp).toBeDefined();
+      expect(typeof body.uptime).toBe("number");
+      expect(body.checks?.env?.status).toBeDefined();
+    });
+
+    it("should render root NotFound page cleanly", async () => {
+      const element = await NotFound();
+      expect(element).toBeDefined();
     });
   });
 });

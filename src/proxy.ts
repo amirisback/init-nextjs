@@ -49,7 +49,8 @@ export function proxy(request: NextRequest): NextResponse {
     return new NextResponse(
       JSON.stringify({
         error: "Too Many Requests",
-        message: "You have exceeded the request rate limit. Please try again later.",
+        message:
+          "You have exceeded the request rate limit. Please try again later.",
         retryAfter: rateLimitResult.retryAfter,
       }),
       {
@@ -68,7 +69,10 @@ export function proxy(request: NextRequest): NextResponse {
   // 4. Pass-through with rate limit informational headers
   const response = NextResponse.next();
   response.headers.set("X-RateLimit-Limit", String(rateLimitResult.limit));
-  response.headers.set("X-RateLimit-Remaining", String(rateLimitResult.remaining));
+  response.headers.set(
+    "X-RateLimit-Remaining",
+    String(rateLimitResult.remaining)
+  );
   response.headers.set("X-RateLimit-Reset", String(rateLimitResult.reset));
 
   return response;

@@ -11,8 +11,12 @@ describe("runCli", () => {
   beforeEach(() => {
     consoleLogSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    processExitSpy = vi.spyOn(process, "exit").mockImplementation((() => {}) as any);
-    helloCommandSpy = vi.spyOn(helloModule, "helloCommand").mockImplementation(() => "mocked");
+    processExitSpy = vi
+      .spyOn(process, "exit")
+      .mockImplementation((() => {}) as any);
+    helloCommandSpy = vi
+      .spyOn(helloModule, "helloCommand")
+      .mockImplementation(() => "mocked");
   });
 
   afterEach(() => {
@@ -43,7 +47,9 @@ describe("runCli", () => {
 
   it("should show error and help for unknown command", async () => {
     await runCli(["unknown-command"]);
-    expect(consoleErrorSpy).toHaveBeenCalledWith("Unknown command: unknown-command");
+    expect(consoleErrorSpy).toHaveBeenCalledWith(
+      "Unknown command: unknown-command"
+    );
     expect(consoleLogSpy).toHaveBeenCalled(); // showHelp
     expect(processExitSpy).toHaveBeenCalledWith(1);
   });

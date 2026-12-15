@@ -37,7 +37,7 @@ if (Buffer.byteLength(rawKey, "utf8") === 32) {
 /**
  * Encrypts a string (e.g. an ID, string representation of object, UUID) using AES-256-GCM.
  * This is highly secure, tamper-proof, and can only run on the server.
- * 
+ *
  * @param text The plain text string to encrypt
  * @returns A URL-safe Base64 encoded string containing the encrypted payload, IV, and Auth Tag.
  */
@@ -78,7 +78,7 @@ export function encrypt(text: string): string {
 /**
  * Decrypts a URL-safe Base64 encoded string back to its original plain text.
  * Authenticates the payload before decrypting to prevent tampering.
- * 
+ *
  * @param encryptedText The URL-safe Base64 string containing the encrypted payload
  * @returns The original plain text string, or null if decryption/authentication fails
  */
