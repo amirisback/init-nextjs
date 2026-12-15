@@ -9,13 +9,13 @@
 | Key            | Value                                    |
 | -------------- | ---------------------------------------- |
 | **App Name**   | Amir App                                 |
-| **Framework**  | Next.js 16.4.6 (App Router)              |
+| **Framework**  | Next.js 16.5.1 (App Router)              |
 | **React**      | React 19.3.1                             |
 | **Language**   | TypeScript 6.0.3 (Strict Mode)           |
 | **Styling**    | Tailwind CSS v4.3.5                      |
-| **PWA**        | Serwist v9.5.15                          |
-| **Testing**    | Vitest v5.1.1 + Bun Test                 |
-| **Linting**    | ESLint v10.15.0 + eslint-config-next 16.4.6|
+| **PWA**        | Serwist v9.6.0                           |
+| **Testing**    | Vitest v5.1.2 + Bun Test                 |
+| **Linting**    | ESLint v10.17.0 + eslint-config-next 16.5.1|
 | **Node**       | ≥ 18                                     |
 | **Package Mgr**| Bun v1.4.4                               |
 
@@ -200,7 +200,7 @@ Setiap pengerjaan UI, layout, komponen, dan styling **WAJIB** memanfaatkan & men
 ## 7. PWA (Progressive Web App)
 
 ### Setup:
-- **Serwist v9.5.15** untuk Service Worker
+- **Serwist v9.6.0** untuk Service Worker
 - `src/app/sw.ts` — Service Worker source
 - `src/app/manifest.ts` — Web App Manifest
 - PWA di-disable saat development (`next.config.ts`)
