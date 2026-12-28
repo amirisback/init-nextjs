@@ -2,20 +2,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { getCurrentDictionary } from "@/lib/i18n-server";
 import { generateWebsiteJsonLd } from "@/lib/seo";
+import { JsonLd } from "./_components/json-ld";
 
 export default async function Home() {
   const { locale, dict } = await getCurrentDictionary();
-  const websiteJsonLd = generateWebsiteJsonLd(locale);
+  const websiteJsonLd = generateWebsiteJsonLd(locale, {
+    description: dict.metadata.description,
+  });
 
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
       {/* JSON-LD Structured Data — WebSite */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(websiteJsonLd),
-        }}
-      />
+      <JsonLd data={websiteJsonLd} />
 
       <header className="w-full max-w-3xl flex justify-between items-center px-8 pt-8 sm:px-16">
         <div className="text-sm font-semibold tracking-wide text-zinc-600 dark:text-zinc-400">
@@ -31,7 +29,7 @@ export default async function Home() {
           alt="Next.js logo"
           width={100}
           height={20}
-          priority
+          preload
         />
         <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
           <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">

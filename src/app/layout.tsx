@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { getCurrentLocale, getCurrentDictionary } from "@/lib/i18n-server";
-import { generatePageSeo, generateOrganizationJsonLd } from "@/lib/seo";
+import { createRootMetadata, generateOrganizationJsonLd } from "@/lib/seo";
+import { JsonLd } from "./_components/json-ld";
 import { ThemeProvider } from "./providers";
 import "./globals.css";
 
@@ -18,21 +19,11 @@ const geistMono = Geist_Mono({
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, dict } = await getCurrentDictionary();
 
-  return {
-    ...generatePageSeo({
-      title: dict.metadata.title,
-      description: dict.metadata.description,
-      locale,
-    }),
-    appleWebApp: {
-      capable: true,
-      statusBarStyle: "default",
-      title: dict.metadata.title,
-    },
-    formatDetection: {
-      telephone: false,
-    },
-  };
+  return createRootMetadata({
+    title: dict.metadata.title,
+    description: dict.metadata.description,
+    locale,
+  });
 }
 
 export const viewport: Viewport = {
@@ -51,7 +42,9 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getCurrentLocale();
-  const organizationJsonLd = generateOrganizationJsonLd();
+  const organizationJsonLd = generateOrganizationJsonLd({
+    description: process.env.NEXT_PUBLIC_SITE_DESCRIPTION,
+  });
 
   return (
     <html
@@ -59,16 +52,9 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head>
-        {/* JSON-LD Structured Data — Organization */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organizationJsonLd),
-          }}
-        />
-      </head>
       <body className="min-h-full flex flex-col">
+        {/* JSON-LD Structured Data — Organization */}
+        <JsonLd data={organizationJsonLd} />
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

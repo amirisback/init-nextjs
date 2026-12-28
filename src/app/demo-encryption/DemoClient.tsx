@@ -64,10 +64,14 @@ export default function DemoClient({ dict, common }: DemoClientProps) {
   // General Notification State
   const [copied, setCopied] = useState<string | null>(null);
 
-  const handleCopy = (text: string, id: string) => {
-    navigator.clipboard.writeText(text);
-    setCopied(id);
-    setTimeout(() => setCopied(null), 2000);
+  const handleCopy = async (text: string, id: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(id);
+      setTimeout(() => setCopied(null), 2000);
+    } catch {
+      // Clipboard API may be unavailable or denied in restricted contexts
+    }
   };
 
   // 1. Sqids Obfuscate
@@ -221,7 +225,11 @@ export default function DemoClient({ dict, common }: DemoClientProps) {
 
           <div className="space-y-4">
             <div className="relative">
+              <label htmlFor="sqids-input" className="sr-only">
+                {dict.obfuscationPlaceholder}
+              </label>
               <input
+                id="sqids-input"
                 type="text"
                 value={sqidInput}
                 onChange={(e) => setSqidInput(e.target.value)}
@@ -232,6 +240,7 @@ export default function DemoClient({ dict, common }: DemoClientProps) {
 
             <div className="flex gap-4">
               <button
+                type="button"
                 onClick={handleSqidObfuscate}
                 disabled={sqidLoading || !sqidInput.trim()}
                 className="flex-1 py-3 px-4 bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-medium rounded-2xl hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.98] transition-all disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer"
@@ -243,6 +252,7 @@ export default function DemoClient({ dict, common }: DemoClientProps) {
                 )}
               </button>
               <button
+                type="button"
                 onClick={handleSqidDeobfuscate}
                 disabled={sqidLoading || !sqidInput.trim()}
                 className="flex-1 py-3 px-4 border border-zinc-200 dark:border-zinc-800 font-medium rounded-2xl hover:bg-zinc-50 dark:hover:bg-zinc-950 active:scale-[0.98] transition-all disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer"
@@ -255,6 +265,7 @@ export default function DemoClient({ dict, common }: DemoClientProps) {
           {/* Sqids Result Container */}
           {sqidResult && (
             <div
+              aria-live="polite"
               className={`mt-6 p-5 rounded-2xl border transition-all duration-300 ${
                 sqidResult.success
                   ? "bg-zinc-50/50 dark:bg-zinc-950/50 border-zinc-200/60 dark:border-zinc-800/60"
@@ -288,10 +299,12 @@ export default function DemoClient({ dict, common }: DemoClientProps) {
                         {sqidResult.processed}
                       </p>
                       <button
+                        type="button"
                         onClick={() =>
                           handleCopy(sqidResult.processed || "", "sqid")
                         }
                         className="p-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 rounded-lg active:scale-95 transition-all text-zinc-500 dark:text-zinc-400 cursor-pointer"
+                        aria-label="Copy obfuscated ID to clipboard"
                         title="Copy to clipboard"
                       >
                         {copied === "sqid" ? (
@@ -383,7 +396,11 @@ export default function DemoClient({ dict, common }: DemoClientProps) {
 
           <div className="space-y-4">
             <div className="relative">
+              <label htmlFor="aes-input" className="sr-only">
+                {dict.encryptionPlaceholder}
+              </label>
               <input
+                id="aes-input"
                 type="text"
                 value={aesInput}
                 onChange={(e) => setAesInput(e.target.value)}
@@ -394,6 +411,7 @@ export default function DemoClient({ dict, common }: DemoClientProps) {
 
             <div className="flex gap-4">
               <button
+                type="button"
                 onClick={handleAesEncrypt}
                 disabled={aesLoading || !aesInput.trim()}
                 className="flex-1 py-3 px-4 bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-medium rounded-2xl hover:bg-zinc-800 dark:hover:bg-zinc-200 active:scale-[0.98] transition-all disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer"
@@ -405,6 +423,7 @@ export default function DemoClient({ dict, common }: DemoClientProps) {
                 )}
               </button>
               <button
+                type="button"
                 onClick={handleAesDecrypt}
                 disabled={aesLoading || !aesInput.trim()}
                 className="flex-1 py-3 px-4 border border-zinc-200 dark:border-zinc-800 font-medium rounded-2xl hover:bg-zinc-50 dark:hover:bg-zinc-950 active:scale-[0.98] transition-all disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center gap-2 cursor-pointer"
@@ -417,6 +436,7 @@ export default function DemoClient({ dict, common }: DemoClientProps) {
           {/* AES Result Container */}
           {aesResult && (
             <div
+              aria-live="polite"
               className={`mt-6 p-5 rounded-2xl border transition-all duration-300 ${
                 aesResult.success
                   ? "bg-zinc-50/50 dark:bg-zinc-950/50 border-zinc-200/60 dark:border-zinc-800/60"
@@ -450,10 +470,12 @@ export default function DemoClient({ dict, common }: DemoClientProps) {
                         {aesResult.processed}
                       </p>
                       <button
+                        type="button"
                         onClick={() =>
                           handleCopy(aesResult.processed || "", "aes")
                         }
                         className="p-2.5 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 rounded-lg active:scale-95 transition-all text-zinc-500 dark:text-zinc-400 flex-shrink-0 cursor-pointer"
+                        aria-label="Copy encrypted text to clipboard"
                         title="Copy to clipboard"
                       >
                         {copied === "aes" ? (

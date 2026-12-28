@@ -6,18 +6,20 @@
 
 ## 1. Project Overview
 
-| Key             | Value                                       |
-| --------------- | ------------------------------------------- |
-| **App Name**    | Amir App                                    |
-| **Framework**   | Next.js 16.5.1 (App Router)                 |
-| **React**       | React 19.3.1                                |
-| **Language**    | TypeScript 6.0.3 (Strict Mode)              |
-| **Styling**     | Tailwind CSS v4.3.5                         |
-| **PWA**         | Serwist v9.6.0                              |
-| **Testing**     | Vitest v5.1.2 + Bun Test                    |
-| **Linting**     | ESLint v10.17.0 + eslint-config-next 16.5.1 |
-| **Node**        | ≥ 18                                        |
-| **Package Mgr** | Bun v1.4.4                                  |
+| Key             | Value                                        |
+| --------------- | -------------------------------------------- |
+| **App Name**    | Amir App                                     |
+| **Framework**   | Next.js 16.5.3 (App Router)                  |
+| **React**       | React 19.3.1                                 |
+| **Language**    | TypeScript 6.0.3 (Strict Mode)               |
+| **Styling**     | Tailwind CSS v4.3.5                          |
+| **PWA**         | Serwist v9.6.0                               |
+| **Testing**     | Vitest v5.1.2 + Bun Test + Playwright 1.66.1 |
+| **Linting**     | ESLint v10.17.0 + eslint-config-next 16.5.3  |
+| **Node**        | ≥ 18                                         |
+| **Package Mgr** | Bun v1.4.4                                   |
+
+> **Catatan Kompatibilitas:** `eslint-config-next@16.5.3` mensyaratkan peer dependency `typescript >=4.8.4 <6.1.0`. Jangan upgrade ke TypeScript 7.x sebelum `eslint-config-next` mendukungnya.
 
 ---
 
@@ -34,10 +36,13 @@
 
 - **App Router ONLY** — Tidak ada `pages/` directory
 - **React 19** — Gunakan fitur terbaru (Server Components default)
-- **Metadata API** — Gunakan `export const metadata` atau `generateMetadata()`
+- **Metadata API & Templates** — Gunakan template di `@/lib/seo` (`createRootMetadata`, `createPageMetadata`, `createArticleMetadata`, `createNoIndexMetadata`)
+- **Open Graph File Convention** — `src/app/opengraph-image.tsx` menghasilkan gambar `1200×630` PNG; **jangan** set `openGraph.images` / `twitter.images` ke `[]`/`undefined` jika tidak ada custom image (cukup omit properti `images` agar file-based image aktif)
+- **JSON-LD XSS-Safe** — Render structured data via `<JsonLd data={...} />` (`@/app/_components/json-ld`) yang meng-escape karakter `<` menjadi `\u003c`
 - **Font Loading** — Gunakan `next/font/google` (sudah setup: Geist, Geist_Mono)
-- **Image Component** — Gunakan `next/image` dengan prop terbaru
-- **Cek deprecation notices** — Ikuti warning dari Next.js
+- **Image Component** — Gunakan `next/image` dengan prop **`preload`** (bukan `priority`, yang sudah deprecated di Next.js 16)
+- **Async Request APIs** — `params`, `searchParams`, `cookies()`, `headers()` adalah asynchronous (`Promise`)
+- **Cek deprecation notices** — Ikuti warning dari Next.js dan selalu migrasi ke API modern (tanpa suppression)
 
 ---
 
@@ -50,13 +55,14 @@ Init-nextjs-app/
 │   │   ├── layout.tsx          # Root layout (html lang, metadata, ThemeProvider)
 │   │   ├── page.tsx            # Homepage (i18n)
 │   │   ├── globals.css         # Global styles + Tailwind config (@theme inline)
-│   │   ├── manifest.ts         # PWA manifest
+│   │   ├── manifest.ts         # PWA manifest (env-driven)
+│   │   ├── opengraph-image.tsx # Generated 1200x630 Open Graph PNG (next/og)
 │   │   ├── sw.ts               # Service Worker (Serwist)
 │   │   ├── providers.tsx       # ThemeProvider wrapper (next-themes)
 │   │   ├── robots.ts           # Robots.txt generator
-│   │   ├── sitemap.ts          # Sitemap generator
+│   │   ├── sitemap.ts          # Sitemap generator (deterministic lastModified)
 │   │   ├── favicon.ico
-│   │   ├── _components/        # App-wide UI components (LanguageSwitcher, ThemeSwitcher, ErrorFallback)
+│   │   ├── _components/        # App-wide UI components (LanguageSwitcher, ThemeSwitcher, ErrorFallback, JsonLd)
 │   │   ├── error.tsx           # Route-segment error boundary
 │   │   ├── global-error.tsx    # Root document error boundary
 │   │   ├── loading.tsx         # Streaming Suspense fallback skeleton
@@ -74,26 +80,26 @@ Init-nextjs-app/
 │   │   ├── i18n-actions.ts    # Server action for changing locale cookie
 │   │   ├── rate-limiter.ts    # In-memory IP rate limiter & route tiering
 │   │   ├── security-guards.ts # Probe, path traversal & malicious bot detectors
-│   │   ├── seo.ts             # SEO helpers & JSON-LD
-│   │   └── __tests__/         # Unit test suites (crypto, i18n, obfuscator, proxy, seo)
+│   │   ├── seo.ts             # SEO helpers, Metadata Templates & XSS-safe JSON-LD
+│   │   └── __tests__/         # Unit test suites (crypto, env, i18n, obfuscator, proxy, rate-limiter, seo)
 │   ├── dictionaries/           # Translation files
 │   │   ├── id.json            # 🇮🇩 Bahasa Indonesia (default)
 │   │   └── en.json            # 🇺🇸 English
-│   └── proxy.ts                # Pass-through middleware proxy
+│   ├── proxy.ts                # Security guards & rate limiter middleware proxy (excludes SEO/static routes)
 │   └── instrumentation.ts      # Startup env validation hook
 ├── cli/                        # CLI helper tools (bun run cli)
 ├── e2e/                        # End-to-end integration test suite (bun test:e2e)
 ├── playwright/                 # Real-browser E2E suite (bun run test:browser)
 ├── public/                     # Static assets & PWA icons
-├── prompt_ai/                  # AI prompt templates (bukan source code)
+├── prompt_ai/                  # AI prompt templates (hapus setelah prompt dijalankan pada proyek riil)
 ├── .env                        # Single env file untuk seluruh konfigurasi (tanpa .env lain)
 ├── AGENTS.md                   # AI Agent rules (Next.js & skill rules)
 ├── GUIDELINE.md                # 📌 File ini — project guidelines
 ├── bunfig.toml                 # Bun test runner config (preload mocks)
 ├── test-setup.ts               # Test mocks setup (server-only, next/headers)
-├── next.config.ts              # Next.js configuration
+├── next.config.ts              # Next.js configuration (CSP, security headers, AVIF/WebP)
 ├── tsconfig.json               # TypeScript config
-├── eslint.config.mjs           # ESLint config (ESLint v9)
+├── eslint.config.mjs           # ESLint config (ESLint v10)
 ├── postcss.config.mjs          # PostCSS config (Tailwind CSS v4)
 └── package.json
 ```
@@ -176,7 +182,7 @@ import { LanguageSwitcher } from "../../../_components/language-switcher";
 ### Setup yang sudah ada:
 
 - `globals.css` menggunakan `@import "tailwindcss"` (Tailwind v4 syntax)
-- `@variant dark (&:where(.dark, .dark *));` untuk class-based dark mode di Tailwind v4
+- `@custom-variant dark (&:where(.dark, .dark *));` untuk class-based dark mode di Tailwind v4
 - Standard CSS variables & design tokens untuk `:root` (Light Theme) dan `.dark` (Dark Theme):
   - `--background`, `--foreground`, `--card`, `--primary`, `--secondary`, `--muted`, `--accent`, `--border`, `--ring`, dll.
 - `@theme inline` block untuk memetakan token ke class Tailwind (`bg-background`, `text-foreground`, `bg-primary`, `border-border`, dll.)
@@ -303,22 +309,116 @@ export default async function Page() {
 ### Wajib dilakukan:
 
 - Gunakan **`next/image`** untuk semua gambar (JANGAN gunakan tag HTML `<img>` biasa)
+- Gunakan prop **`preload`** (bukan deprecated `priority`) untuk gambar LCP above-the-fold
+- Konfigurasi **`images.formats`** (`["image/avif", "image/webp"]`) sudah aktif di `next.config.ts`
 - Gunakan **`next/font`** untuk fonts (sudah setup Geist)
-- Set **`metadata`** di setiap `layout.tsx` / `page.tsx`
+- Set **`metadata`** / **`generateMetadata()`** di setiap `layout.tsx` / `page.tsx` menggunakan helper `@/lib/seo`
+- Render **JSON-LD structured data** melalui `<JsonLd data={...} />` (`@/app/_components/json-ld`) agar karakter `<` aman ter-escape (`\u003c`)
+- Update **`src/app/sitemap.ts`** (`STATIC_ROUTES`) dengan `lastModified` deterministik (jangan `new Date()` per request!) setiap menambah halaman publik
+- Pastikan rute privat/demo di-disallow di **`src/app/robots.ts`** dan memakai `createNoIndexMetadata()`
+- Set `GOOGLE_SITE_VERIFICATION` di `.env` (server-only) untuk verifikasi Google Search Console
+- `src/proxy.ts` sudah mengecualikan `/robots.txt`, `/sitemap.xml`, `/opengraph-image`, dan `/twitter-image` agar crawler tidak terkena rate limit
 - Gunakan **semantic HTML** (`<main>`, `<section>`, `<article>`, dsb)
 - Satu `<h1>` per halaman
 - **Lazy load** komponen berat dengan `dynamic()` import
 
-### Metadata Template:
+### Metadata Templates (`@/lib/seo`):
+
+#### 1. Root Layout (`src/app/layout.tsx`)
 
 ```typescript
 import type { Metadata } from "next";
+import { getCurrentDictionary } from "@/lib/i18n-server";
+import { createRootMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Page Title — Amir App",
-  description: "Deskripsi halaman yang informatif",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, dict } = await getCurrentDictionary();
+
+  return createRootMetadata({
+    title: dict.metadata.title,
+    description: dict.metadata.description,
+    locale,
+  });
+}
 ```
+
+#### 2. Halaman Publik Standar (`page.tsx`)
+
+```typescript
+import type { Metadata } from "next";
+import { getCurrentDictionary } from "@/lib/i18n-server";
+import { createPageMetadata } from "@/lib/seo";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale } = await getCurrentDictionary();
+
+  return createPageMetadata({
+    title: "Tentang Kami", // Root title.template otomatis menambahkan " — <SiteName>"
+    description: "Informasi lengkap mengenai produk dan tim kami.",
+    locale,
+    pathname: "/about",
+    keywords: ["tentang kami", "profil perusahaan"],
+  });
+}
+```
+
+#### 3. Artikel / Blog (`blog/[slug]/page.tsx` atau flat route)
+
+```typescript
+import type { Metadata } from "next";
+import { getCurrentDictionary } from "@/lib/i18n-server";
+import { createArticleMetadata } from "@/lib/seo";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale } = await getCurrentDictionary();
+
+  return createArticleMetadata({
+    title: "Judul Artikel",
+    description: "Ringkasan singkat artikel (120–160 karakter).",
+    locale,
+    pathname: "/blog/judul-artikel",
+    publishedTime: "2026-12-29T00:00:00.000Z",
+    authors: ["Nama Penulis"],
+    section: "Artikel",
+    tags: ["nextjs", "seo"],
+  });
+}
+```
+
+#### 4. Halaman Privat / Utility (No-Index)
+
+```typescript
+import type { Metadata } from "next";
+import { getCurrentDictionary } from "@/lib/i18n-server";
+import { createNoIndexMetadata } from "@/lib/seo";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale } = await getCurrentDictionary();
+
+  return createNoIndexMetadata({
+    title: "Dashboard",
+    description: "Halaman internal pengguna.",
+    locale,
+    pathname: "/dashboard",
+  });
+}
+```
+
+#### 5. JSON-LD Structured Data (Aman dari XSS)
+
+```tsx
+import { JsonLd } from "@/app/_components/json-ld";
+import { generateBreadcrumbJsonLd } from "@/lib/seo";
+
+const breadcrumb = generateBreadcrumbJsonLd([
+  { name: "Beranda", pathname: "/" },
+  { name: "Tentang", pathname: "/about" },
+]);
+
+return <JsonLd data={breadcrumb} />;
+```
+
+> **Catatan `opengraph-image.tsx`:** Jangan memasukkan `images` kosong (`[]`, `undefined`, atau path `/og-image.png` yang tidak ada) ke `openGraph` atau `twitter`. Biarkan properti `images` tidak diset agar Next.js otomatis memakai `src/app/opengraph-image.tsx`.
 
 ---
 
@@ -411,10 +511,11 @@ style(ui): adjust header spacing
 10. **Gunakan `getCurrentDictionary()`** dari `@/lib/i18n-server` di Server Component
 11. **Gunakan `next/image`** (`Image` component dari `next/image`) untuk semua gambar di component React/Next.js
 12. **Gunakan Flat Routing + SearchParams** saat membutuhkan ID atau state dari halaman/segmen sebelumnya.
-13. **⚠️ WAJIB HAPUS rute demo (`app/demo-encryption/`)** saat mulai pengerjaan web riil agar rute demo ini tidak masuk ke build produksi.
-14. **Default Hide/Gone Theme & Language Switcher** — Kode dan fungsi `ThemeSwitcher` dan `LanguageSwitcher` tetap dibuat dan disiapkan, tetapi defaultnya di-hide / gone di UI utama sampai user meminta request show.
-15. **Wajib Gunakan Skills Styling** — Untuk setiap pengerjaan UI, layout, dan CSS styling, AI agent HARUS meng-invoke dan mematuhi aturan dari **`using-superpowers`**, **`hallmark`**, **`ui-ux-pro-max`**, dan **`tailwind-design-system`**.
-16. **Verifikasi Tests & Kualitas Kode** — Selalu jalankan `bun test`, `bun run lint`, dan `bun run build` untuk menjamin seluruh fungsionalitas dan routing lulus verifikasi.
+13. **⚠️ WAJIB HAPUS rute demo (`src/app/demo-encryption/`)** saat mulai pengerjaan web riil agar rute demo ini tidak masuk ke build produksi (dan hapus `/demo-encryption/` dari `src/app/robots.ts`).
+14. **⚠️ WAJIB HAPUS folder `prompt_ai/`** setelah seluruh instruksi di `prompt_ai/prompt.md` selesai dijalankan dan lulus verifikasi pada proyek riil.
+15. **Default Hide/Gone Theme & Language Switcher** — Kode dan fungsi `ThemeSwitcher` dan `LanguageSwitcher` tetap dibuat dan disiapkan, tetapi defaultnya di-hide / gone di UI utama sampai user meminta request show.
+16. **Wajib Gunakan Skills Styling** — Untuk setiap pengerjaan UI, layout, dan CSS styling, AI agent HARUS meng-invoke dan mematuhi aturan dari **`using-superpowers`**, **`hallmark`**, **`ui-ux-pro-max`**, dan **`tailwind-design-system`**.
+17. **Verifikasi Tests & Kualitas Kode** — Selalu jalankan `bun run typecheck`, `bun run format:check`, `bun run lint`, `bun test`, dan `bun run build` untuk menjamin seluruh fungsionalitas dan routing lulus verifikasi.
 
 ### ❌ JANGAN:
 
@@ -435,4 +536,4 @@ style(ui): adjust header spacing
 
 ---
 
-> 📅 Last updated: 2026-10-26
+> 📅 Last updated: 2026-12-29

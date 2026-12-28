@@ -19,10 +19,16 @@ const requestLogs = new Map<string, number[]>();
 // Periodic garbage collection every 5 minutes to prevent memory leaks
 let lastCleanup = Date.now();
 const CLEANUP_INTERVAL_MS = 5 * 60 * 1000;
+const MAX_STORE_ENTRIES = 10_000;
 
 function cleanupOldEntries(): void {
   const now = Date.now();
-  if (now - lastCleanup < CLEANUP_INTERVAL_MS) return;
+  if (
+    now - lastCleanup < CLEANUP_INTERVAL_MS &&
+    requestLogs.size < MAX_STORE_ENTRIES
+  ) {
+    return;
+  }
   lastCleanup = now;
 
   for (const [key, timestamps] of requestLogs.entries()) {
@@ -31,6 +37,17 @@ function cleanupOldEntries(): void {
       requestLogs.delete(key);
     } else {
       requestLogs.set(key, valid);
+    }
+  }
+
+  // Safety valve: evict oldest keys if still above cap (e.g., spoofed IP flood)
+  if (requestLogs.size >= MAX_STORE_ENTRIES) {
+    const overflow = requestLogs.size - MAX_STORE_ENTRIES + 1;
+    let removed = 0;
+    for (const key of requestLogs.keys()) {
+      requestLogs.delete(key);
+      removed += 1;
+      if (removed >= overflow) break;
     }
   }
 }
@@ -45,15 +62,10 @@ export function resetRateLimitStore(): void {
 const IPV4_REGEX =
   /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
 const IPV6_REGEX =
-  /^(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$|^::1$|^(?:[0-9a-fA-F]{1,4}:){1,7}:|^:(?::[0-9a-fA-F]{1,4}){1,7}$/;
+  /^(?:(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}|(?:[0-9a-fA-F]{1,4}:){1,7}:|(?:[0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|(?:[0-9a-fA-F]{1,4}:){1,5}(?::[0-9a-fA-F]{1,4}){1,2}|(?:[0-9a-fA-F]{1,4}:){1,4}(?::[0-9a-fA-F]{1,4}){1,3}|(?:[0-9a-fA-F]{1,4}:){1,3}(?::[0-9a-fA-F]{1,4}){1,4}|(?:[0-9a-fA-F]{1,4}:){1,2}(?::[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:(?::[0-9a-fA-F]{1,4}){1,6}|:(?:(?::[0-9a-fA-F]{1,4}){1,7}|:))$/;
 
 function isValidIp(ip: string): boolean {
-  return (
-    IPV4_REGEX.test(ip) ||
-    IPV6_REGEX.test(ip) ||
-    ip === "127.0.0.1" ||
-    ip === "::1"
-  );
+  return IPV4_REGEX.test(ip) || IPV6_REGEX.test(ip);
 }
 
 /**

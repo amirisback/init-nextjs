@@ -41,6 +41,13 @@ describe("Rate Limiter Utility", () => {
       expect(getClientIp(headers)).toBe("127.0.0.1");
     });
 
+    it("should support compressed IPv6 addresses", () => {
+      const headers = new Headers({
+        "x-forwarded-for": "2001:db8::1, 10.0.0.1",
+      });
+      expect(getClientIp(headers)).toBe("2001:db8::1");
+    });
+
     it("should fallback to 127.0.0.1 if IP header contains invalid characters", () => {
       const headers = new Headers({
         "x-forwarded-for": "<script>alert(1)</script>, 10.0.0.1",

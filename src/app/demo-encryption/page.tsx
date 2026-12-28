@@ -1,18 +1,17 @@
 import type { Metadata } from "next";
 import { getCurrentDictionary } from "@/lib/i18n-server";
+import { createNoIndexMetadata } from "@/lib/seo";
 import DemoClient from "./DemoClient";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { dict } = await getCurrentDictionary();
+  const { locale, dict } = await getCurrentDictionary();
 
-  return {
-    title: `${dict.demo.title} — ${dict.metadata.title}`,
+  return createNoIndexMetadata({
+    title: dict.demo.title,
     description: dict.demo.subtitle,
-    robots: {
-      index: false,
-      follow: false,
-    },
-  };
+    locale,
+    pathname: "/demo-encryption",
+  });
 }
 
 export default async function EncryptionDemoPage() {
