@@ -58,7 +58,7 @@ Init-nextjs-app/
 │   │   ├── manifest.ts         # PWA manifest (env-driven)
 │   │   ├── opengraph-image.tsx # Generated 1200x630 Open Graph PNG (next/og)
 │   │   ├── sw.ts               # Service Worker (Serwist)
-│   │   ├── providers.tsx       # ThemeProvider wrapper (next-themes)
+│   │   ├── providers.tsx       # ThemeProvider (next-themes) & PwaProvider (Serwist)
 │   │   ├── robots.ts           # Robots.txt generator
 │   │   ├── sitemap.ts          # Sitemap generator (deterministic lastModified)
 │   │   ├── favicon.ico
@@ -97,10 +97,10 @@ Init-nextjs-app/
 ├── GUIDELINE.md                # 📌 File ini — project guidelines
 ├── bunfig.toml                 # Bun test runner config (preload mocks)
 ├── test-setup.ts               # Test mocks setup (server-only, next/headers)
-├── next.config.ts              # Next.js configuration (CSP, security headers, AVIF/WebP)
+├── next.config.ts              # Next.js configuration (Turbopack + Tailwind, CSP, security headers, AVIF/WebP)
 ├── tsconfig.json               # TypeScript config
 ├── eslint.config.mjs           # ESLint config (ESLint v10)
-├── postcss.config.mjs          # PostCSS config (Tailwind CSS v4)
+├── serwist.config.mjs          # Build service worker (Serwist)
 └── package.json
 ```
 
@@ -230,7 +230,8 @@ Setiap pengerjaan UI, layout, komponen, dan styling **WAJIB** memanfaatkan & men
 - **Serwist v9.6.0** untuk Service Worker
 - `src/app/sw.ts` — Service Worker source
 - `src/app/manifest.ts` — Web App Manifest
-- PWA di-disable saat development (`next.config.ts`)
+- `serwist.config.mjs` — konfigurasi `serwist build`, yang berjalan setelah `next build` dan menghasilkan `public/sw.js` (tidak di-commit)
+- `PwaProvider` di `src/app/providers.tsx` mendaftarkan service worker, dan di-disable saat development
 
 ### Aturan:
 
@@ -458,24 +459,24 @@ style(ui): adjust header spacing
 
 ## 11. Commands Reference
 
-| Command                | Fungsi                                   |
-| ---------------------- | ---------------------------------------- |
-| `bun run dev`          | Jalankan dev server (dengan webpack)     |
-| `bun run build`        | Build production bundle (dengan webpack) |
-| `bun start`            | Jalankan production server               |
-| `bun run lint`         | Jalankan ESLint                          |
-| `bun run typecheck`    | Jalankan TypeScript typecheck            |
-| `bun run format:check` | Cek formatting Prettier                  |
-| `bun run format`       | Format seluruh codebase dengan Prettier  |
-| `bun test`             | Jalankan semua unit & integration tests  |
-| `bun test:e2e`         | Jalankan end-to-end workflow tests       |
-| `bun run test:browser` | Jalankan real-browser E2E (Playwright)   |
-| `bun run cli`          | Jalankan CLI helper lokal                |
-| `bun install`          | Install semua dependencies               |
-| `bun add <pkg>`        | Tambah dependency baru                   |
-| `bun add -d <pkg>`     | Tambah dev dependency baru               |
+| Command                | Fungsi                                  |
+| ---------------------- | --------------------------------------- |
+| `bun run dev`          | Jalankan dev server (Turbopack)         |
+| `bun run build`        | Build production (Turbopack) + `sw.js`  |
+| `bun start`            | Jalankan production server              |
+| `bun run lint`         | Jalankan ESLint                         |
+| `bun run typecheck`    | Jalankan TypeScript typecheck           |
+| `bun run format:check` | Cek formatting Prettier                 |
+| `bun run format`       | Format seluruh codebase dengan Prettier |
+| `bun test`             | Jalankan semua unit & integration tests |
+| `bun test:e2e`         | Jalankan end-to-end workflow tests      |
+| `bun run test:browser` | Jalankan real-browser E2E (Playwright)  |
+| `bun run cli`          | Jalankan CLI helper lokal               |
+| `bun install`          | Install semua dependencies              |
+| `bun add <pkg>`        | Tambah dependency baru                  |
+| `bun add -d <pkg>`     | Tambah dev dependency baru              |
 
-> **Note:** Flag `--webpack` sudah di-set di `package.json` scripts.
+> **Note:** Turbopack adalah bundler default. Jangan tambahkan flag `--webpack`; Tailwind dipasang lewat loader Turbopack.
 
 ---
 

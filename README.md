@@ -63,7 +63,7 @@ Init-nextjs/
 ├── cli/                           # CLI helper lokal (bun run cli)
 ├── e2e/                           # Integration workflow test suite
 ├── playwright/                    # Real-browser E2E suite (Playwright)
-├── public/                        # Aset statis, ikon PWA (PNG & SVG), sw.js
+├── public/                        # Aset statis, ikon PWA (PNG & SVG), sw.js (hasil build)
 ├── prompt_ai/                     # Template prompt generik AI (hapus setelah proyek riil selesai)
 │   ├── plan/plan.md               # Atomic execution plan dengan Gate 0
 │   ├── prompt.md                  # System prompt + aturan & safety guard
@@ -83,7 +83,7 @@ Init-nextjs/
 │   │   ├── not-found.tsx          # Custom 404 page (i18n)
 │   │   ├── opengraph-image.tsx    # Generator Open Graph PNG 1200x630 (next/og)
 │   │   ├── page.tsx               # Homepage (i18n, WebSite JSON-LD, Image preload)
-│   │   ├── providers.tsx          # ThemeProvider wrapper (next-themes)
+│   │   ├── providers.tsx          # ThemeProvider (next-themes) & PwaProvider (Serwist)
 │   │   ├── robots.ts              # Generator robots.txt
 │   │   ├── sitemap.ts             # Generator sitemap.xml (lastModified deterministik)
 │   │   └── sw.ts                  # Service Worker (Serwist)
@@ -116,6 +116,7 @@ Init-nextjs/
 ├── next.config.ts
 ├── package.json
 ├── playwright.config.ts
+├── serwist.config.mjs             # Build service worker (Serwist)
 ├── test-setup.ts
 └── tsconfig.json
 ```
