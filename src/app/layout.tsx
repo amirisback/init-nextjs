@@ -3,7 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { getCurrentLocale, getCurrentDictionary } from "@/lib/i18n-server";
 import { createRootMetadata, generateOrganizationJsonLd } from "@/lib/seo";
 import { JsonLd } from "./_components/json-ld";
-import { ThemeProvider } from "./providers";
+import { PwaProvider, ThemeProvider } from "./providers";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -61,7 +61,7 @@ export default async function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <PwaProvider>{children}</PwaProvider>
         </ThemeProvider>
       </body>
     </html>

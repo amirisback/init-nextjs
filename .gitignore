@@ -20,6 +20,10 @@
 # production
 /build
 
+# service worker (hasil `serwist build`)
+/public/sw.js
+/public/sw.js.map
+
 # misc
 .DS_Store
 *.pem
