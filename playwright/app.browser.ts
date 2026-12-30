@@ -37,4 +37,16 @@ test.describe("Next.js App Browser E2E", () => {
       .click();
     await expect(page.getByText("Encoded")).toBeVisible();
   });
+
+  test("demo page links to the author's GitHub and website", async ({
+    page,
+  }) => {
+    await page.goto("/demo-encryption");
+    await expect(
+      page.locator('a[href="https://github.com/amirisback"]')
+    ).toBeVisible();
+    await expect(
+      page.locator('a[href="https://amirisback.github.io/"]')
+    ).toBeVisible();
+  });
 });

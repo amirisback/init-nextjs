@@ -74,5 +74,13 @@
     "errorInvalidNumber": "Please enter a valid positive number.",
     "errorEmptyText": "Text cannot be empty.",
     "success": "Success!"
+  },
+  "author": {
+    "label": "Created by",
+    "name": "Muhammad Faisal Amir",
+    "role": "Senior Software Engineer (Android, Web & AI)",
+    "description": "Building native Android apps since 2019, along with modern web systems and AI. Explore my open source projects on GitHub or learn more about me on my website.",
+    "githubButton": "View GitHub",
+    "websiteButton": "Visit Website"
   }
 }
