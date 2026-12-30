@@ -74,5 +74,13 @@
     "errorInvalidNumber": "Silakan masukkan angka positif yang valid.",
     "errorEmptyText": "Teks tidak boleh kosong.",
     "success": "Sukses!"
+  },
+  "author": {
+    "label": "Dibuat oleh",
+    "name": "Muhammad Faisal Amir",
+    "role": "Senior Software Engineer (Android, Web & AI)",
+    "description": "Membangun aplikasi Android native sejak 2019, juga sistem web modern dan AI. Lihat proyek open source saya di GitHub atau kenali saya lebih jauh di website.",
+    "githubButton": "Lihat GitHub",
+    "websiteButton": "Kunjungi Website"
   }
 }

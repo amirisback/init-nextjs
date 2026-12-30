@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   obfuscateAction,
@@ -10,6 +10,7 @@ import {
 } from "./actions";
 
 interface DemoClientProps {
+  children?: ReactNode;
   dict: {
     title: string;
     subtitle: string;
@@ -38,7 +39,11 @@ interface DemoClientProps {
   };
 }
 
-export default function DemoClient({ dict, common }: DemoClientProps) {
+export default function DemoClient({
+  children,
+  dict,
+  common,
+}: DemoClientProps) {
   // Sqids States
   const [sqidInput, setSqidInput] = useState<string>("");
   const [sqidResult, setSqidResult] = useState<{
@@ -533,6 +538,8 @@ export default function DemoClient({ dict, common }: DemoClientProps) {
           )}
         </div>
       </div>
+
+      {children}
 
       {/* Back Button */}
       <div className="mt-12 text-center">
